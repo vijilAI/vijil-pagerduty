@@ -1,6 +1,6 @@
 # vijil-pagerduty
 
-Vijil Console sends Dome blocks and Diamond findings to PagerDuty as incidents, through the PagerDuty Events API v2. This package does not send them; Console does. It holds the integration guide and a `test` command that sends sample events, so you can check a PagerDuty Integration Key without a Vijil account.
+Vijil Console sends Dome blocks and Diamond red team results to PagerDuty as incidents, through the PagerDuty Events API v2. This package does not send them; Console does. It holds the integration guide and a `test` command that sends sample events, so you can check a PagerDuty Integration Key without a Vijil account.
 
 Setup for customers: [docs/integration-guide.md](docs/integration-guide.md).
 
@@ -21,7 +21,7 @@ This section is for PagerDuty's app reviewers and for anyone checking a new Inte
    * A Dome block at severity `error` (high urgency), with one alert, because both Dome events share a deduplication key.
    * A Diamond red team result at severity `warning` (low urgency), counting 2 vulnerabilities and 1 leaked artifact.
 
-   Both samples name one test agent: the Dome event by its SPIFFE ID in the trust domain `test.vijil.ai`, the red team event by its test ID. They look like real events on purpose. Console's own `vijil-console pagerduty test` instead sends events titled `[Test]`.
+   Both samples name one test agent: the Dome event by its SPIFFE ID in the trust domain `test.vijil.ai`, the red team event by its test ID. They look like real events on purpose, except that they omit the link back to Vijil Console that real Dome events carry. Console's own `vijil-console pagerduty test` instead sends events titled `[Test]`.
 3. Acknowledge, then resolve, both incidents:
    ```
    vijil-pagerduty test --action acknowledge

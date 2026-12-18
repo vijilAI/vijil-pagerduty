@@ -4,9 +4,12 @@ Every behavior below is what Vijil Console does (vijil-console CON-816, PRs #162
 Diamond red team alerts CON-820). Console also pages Swarm exploration findings; this guide leaves
 them out until the swarm runs in production (it will be named Diamond or Red Swarm).
 Open before submission (delete this block when done):
-  1. The `vijil-console pagerduty` commands ship in the first CLI release after #1630 merges;
-     0.4.23, the current release, does not have them. State the minimum version once known.
-  2. Hosted Console: PagerDuty alerts must be turned on for Vijil's hosted deployments.
+  1. RESOLVED 2026-12-18: the commands first ship in vijil-console 0.4.24 (PyPI, 2026-12-14);
+     the 0.4.24 wheel contains vijil_cli/commands/pagerduty.py. Requirements pin >=0.4.24.
+  2. Hosted Console: PagerDuty alerts must be turned on for Vijil's hosted deployments. Both
+     flags default to false (settings.toml) and no checked-out repo overrides them, so hosted
+     Console probably does not page yet. Turn on pagerduty_alerts_enabled (and
+     pagerduty_dome_enabled where Tempo keeps traces), with the IAM read grant on integrations/*.
   3. Run every "In Vijil" command against a deployed Console, through its gateway. So far they
      have run in process only; the gateway route they need is in #1630.
   4. Confirm on console.vijil.ai that a completed red team run pages, which also confirms
@@ -34,7 +37,7 @@ This guide is for the PagerDuty administrator who connects a PagerDuty service t
 * **Diamond finds faults:** Diamond is Vijil's adversarial testing of agents. When a Diamond red team run completes and its report lists at least one vulnerability, policy violation, or leaked artifact, Console sends one trigger event at severity `warning`, with the deduplication key `redteam:<evaluation ID>`. Each run is reported once.
 * Console never resolves an incident. Resolve Dome incidents once the attack stops, and Diamond incidents once the agent or its policy is fixed.
 * Events carry identifiers and counts, never request or response text, so text an attacker wrote never reaches PagerDuty. They include:
-  * Dome: the agent's ID, the control's name, the number of blocked actions, the first and last block times, and a trace ID.
+  * Dome: the agent's ID, the control's name, the number of blocked actions, the first and last block times, a trace ID, and a link to the Defend page in Vijil Console.
   * Diamond: the evaluation and agent IDs, and the number of vulnerabilities, policy violations, and leaked artifacts the report lists.
 * An agent appears by its Vijil Console ID or SPIFFE ID. Blocks on an agent Vijil cannot identify share one incident, under the agent name `unattributed`.
 
@@ -42,10 +45,10 @@ This guide is for the PagerDuty administrator who connects a PagerDuty service t
 
 * A PagerDuty account role that can add integrations to a service. If you do not have one, ask an Admin or Account Owner in your organization to configure the integration.
 * A Vijil Console team whose agents are protected by Dome, with Dome reporting to Console, or tested with Diamond red team runs, or both.
-* PagerDuty alerts turned on for your Vijil Console. On a Console hosted by Vijil, ask Vijil support. On a Console self-hosted by your organization, ask the people who run it.
+* PagerDuty alerts turned on for your Vijil Console. On a Console hosted by Vijil, ask Vijil support. On a Console self-hosted by your organization, ask the people who run it to set `pagerduty_alerts_enabled`, and also `pagerduty_dome_enabled` to page Dome blocks; both are off by default.
 * The Vijil Console command-line tool, logged in, with your team selected. On a Console hosted by your organization, first point the tool at it with `vijil-console auth init --url <your Console URL>`.
   ```
-  pip install vijil-console
+  pip install "vijil-console>=0.4.24"
   vijil-console auth login
   vijil-console team list
   vijil-console team use <team ID>
@@ -125,9 +128,10 @@ Real events start within about 5 minutes. They include Diamond red team runs com
 ### Troubleshooting
 
 * **`No team selected`:** run `vijil-console team use <team ID>`.
-* **`API error (403)`:** you are not a member of the selected team. Check the team with `vijil-console team list`.
+* **`API error (403)`:** your role on the selected team lacks the permission the command needs: `agent:write` for `set`, `delete`, and `test`, or `agent:read` for `get`. Check the team with `vijil-console team list`, and ask a team admin for the permission.
 * **`API error (404): Resource not found: Unable to find pagerduty_key` from `test`:** no key is stored for the selected team. Run Step 1.
 * **`API error (502)` with `PagerDuty answered 400` from `test`:** PagerDuty rejected the key as invalid. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
+* **Any other `API error (502)` from `test`:** Console could not reach PagerDuty, or PagerDuty refused the event for another reason, such as rate limiting (429). The message names the cause. Wait a minute and run `test` again.
 * **`test` succeeds but no incidents appear:** PagerDuty accepts a well-formed key it does not recognize and then drops the events. Check that the key you stored is the **Integration Key** of this service, and repeat Step 1 if it is not.
 * **`API error (503)`:** your Console cannot store or read team keys. Contact Vijil support, or the people who run your Console.
 * **No incidents for real blocks or red team runs, though `test` works:** PagerDuty alerts may be turned off for your Console; see **Requirements**. Diamond pages only red team runs whose report lists at least one vulnerability, policy violation, or leaked artifact.
@@ -139,6 +143,8 @@ Real events start within about 5 minutes. They include Diamond red team runs com
 ```
 vijil-console pagerduty delete
 ```
+
+If no key is stored for the selected team, the command fails with `API error (404)`; there is nothing to delete.
 
 Console stops sending events to your service within about 5 minutes.
 
