@@ -1,26 +1,3 @@
-<!-- DRAFT for the PagerDuty Distribution Form, written from PagerDuty's template
-(github.com/PagerDuty/app-documentation-templates, integration-guide-template.md).
-Every behavior below is what Vijil Console does (vijil-console CON-816, PRs #1627, #1628, #1630;
-Diamond red team alerts CON-820). Console also pages Swarm exploration findings; this guide leaves
-them out until the swarm runs in production (it will be named Diamond or Red Swarm).
-Open before submission (delete this block when done):
-  1. RESOLVED 2026-12-18: the commands first ship in vijil-console 0.4.24 (PyPI, 2026-12-14);
-     the 0.4.24 wheel contains vijil_cli/commands/pagerduty.py. Requirements pin >=0.4.24.
-  2. Hosted Console: PagerDuty alerts must be turned on for Vijil's hosted deployments. Both
-     flags default to false (settings.toml) and no checked-out repo overrides them, so hosted
-     Console probably does not page yet. Turn on pagerduty_alerts_enabled (and
-     pagerduty_dome_enabled where Tempo keeps traces), with the IAM read grant on integrations/*.
-  3. Run every "In Vijil" command against a deployed Console, through its gateway. So far they
-     have run in process only; the gateway route they need is in #1630.
-  4. Confirm on console.vijil.ai that a completed red team run pages, which also confirms
-     Agent Environment can read the red team workflows and reports.
-  5. Integration Type name: "Vijil" assumes the app is registered under that name.
-  6. PagerDuty UI labels (Service Directory, Add an integration, the urgency setting): check
-     against the live UI. Verified 2026-11-22 against a live service: an urgency rule of
-     severity_based paged Dome events at high urgency and Diamond findings at low; a 32-character
-     key PagerDuty does not know is accepted (202) and dropped; any other key gets 400.
--->
-
 # PagerDuty + Vijil Integration Benefits
 
 This guide is for the PagerDuty administrator who connects a PagerDuty service to Vijil. Any member of your team in Vijil Console can do the steps in Vijil.
