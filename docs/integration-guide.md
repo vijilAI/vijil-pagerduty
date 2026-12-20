@@ -106,7 +106,7 @@ Real events start within about 5 minutes. They include Diamond red team runs com
 ### Troubleshooting
 
 * **`No team selected`:** run `vijil-console team use <team ID>`.
-* **`API error (400)` from `set`:** Console rejected the key because it is blank, contains a space or line break, or is longer than 256 characters. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
+* **`API error (400)` from `set`:** Console rejected the key because it is blank, contains whitespace, such as a space or line break, or is longer than 256 characters. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
 * **`API error (403)`:** your role on the selected team lacks the permission the command needs: `agent:write` for `set`, `delete`, and `test`, or `agent:read` for `get`. Check the team with `vijil-console team list`, and ask a team admin for the permission.
 * **`API error (404): Resource not found: Unable to find pagerduty_key` from `test`:** no key is stored for the selected team. Run Step 1.
 * **`API error (502)` with `PagerDuty answered 400` from `test`:** PagerDuty rejected the key as invalid. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
