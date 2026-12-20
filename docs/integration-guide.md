@@ -16,7 +16,7 @@ This guide is for the PagerDuty administrator who connects a PagerDuty service t
 * Events carry identifiers and counts, never request or response text, so text an attacker wrote never reaches PagerDuty. They include:
   * Dome: the agent's ID, the control's name, the number of blocked actions, the first and last block times, and a trace ID.
   * Diamond: the evaluation and agent IDs, and the number of vulnerabilities, policy violations, and leaked artifacts the report lists.
-* When your Console is configured with its own web address, each event also links back to it: Dome events to the Defend page, and Diamond events to the red team report. The link does not name a team: the Defend page shows the team currently selected in Vijil Console, so switch to the team that owns the agent if it is not already selected.
+* When your Console is configured with its own web address, each event also links back to it: Dome events to the Defend page, and Diamond events to the red team report. The Defend link does not name a team. It opens on the team currently selected in Vijil Console, so switch to the team that owns the agent first.
 * An agent appears by its Vijil Console ID or SPIFFE ID. Blocks on an agent Vijil cannot identify share one incident, under the agent name `unattributed`.
 
 # Requirements
@@ -107,7 +107,7 @@ Real events start within about 5 minutes. They include Diamond red team runs com
 
 * **`No team selected`:** run `vijil-console team use <team ID>`.
 * **`API error (422)` naming `team_id` and `uuid_parsing`:** the selected team is not a Vijil team ID. Run `vijil-console team list` and pass a value from its `team_id` column to `vijil-console team use`.
-* **`API error (400)` from `set`:** Console rejected the key because it is blank, contains whitespace, such as a space or line break, or is longer than 256 characters. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
+* **`API error (400)` from `set`:** Console rejected the key because the key is blank, has any whitespace (a space or line break), or is longer than 256 characters. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
 * **`API error (403)`:** your role on the selected team lacks the permission the command needs: `agent:write` for `set`, `delete`, and `test`, or `agent:read` for `get`. Check the team with `vijil-console team list`, and ask a team admin for the permission.
 * **`API error (404): Resource not found: Unable to find pagerduty_key` from `test`:** no key is stored for the selected team. Run Step 1.
 * **`API error (502)` with `PagerDuty answered 400` from `test`:** PagerDuty rejected the key as invalid. Copy the **Integration Key** from the service's **Integrations** tab again and repeat Step 1.
