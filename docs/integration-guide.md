@@ -16,7 +16,7 @@ This guide is for the PagerDuty administrator who connects a PagerDuty service t
 * Events carry identifiers and counts, never request or response text, so text an attacker wrote never reaches PagerDuty. They include:
   * Dome: the agent's ID, the control's name, the number of blocked actions, the first and last block times, and a trace ID.
   * Diamond: the evaluation and agent IDs, and the number of vulnerabilities, policy violations, and leaked artifacts the report lists.
-* When your Console is configured with its own web address, each event also links back to it: Dome events to the Defend page, and Diamond events to the red team report. The Defend link does not name a team. It opens on the team currently selected in Vijil Console, so switch to the team that owns the agent first.
+* When your Console is configured with its own web address, each event also links back to it: Dome events to the Defend page, and Diamond events to the red team report. Each link names the team that owns the event, so Console opens on that team when you are a member of it.
 * An agent appears by its Vijil Console ID or SPIFFE ID. Blocks on an agent Vijil cannot identify share one incident, under the agent name `unattributed`.
 
 # Requirements
